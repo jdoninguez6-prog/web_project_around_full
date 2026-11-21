@@ -11,8 +11,11 @@ const PORT = 3001;
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
 
-// Temporary current-user middleware for Sprint 14 testing.
-app.use((_req, _res, next) => {
+// Temporary middleware: identifies the current user.
+app.use((req, _res, next) => {
+  req.user = {
+    _id: "dbfe53c3c4d568240378b0c6",
+  };
 
   next();
 });
@@ -25,13 +28,16 @@ app.use("/users", usersRouter);
 app.use("/cards", cardsRouter);
 
 app.use((_req, res) => {
-  res.status(404).json({ message: "Recurso solicitado no encontrado" });
+  res.status(404).json({
+    message: "Recurso solicitado no encontrado",
+  });
 });
 
 mongoose
   .connect("mongodb://127.0.0.1:27017/aroundb")
   .then(() => {
     console.log("Conectado a MongoDB");
+
     app.listen(PORT, () => {
       console.log(`Servidor escuchando en el puerto ${PORT}`);
     });

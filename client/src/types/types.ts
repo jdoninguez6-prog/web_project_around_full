@@ -1,24 +1,12 @@
+
 import type { ReactNode } from "react";
+import type { UserData } from "./CardData";
+
+export type { UserData, CardData } from "./CardData";
 
 export interface PopupConfig {
   title?: string;
   children: ReactNode;
-}
-
-export interface UserData {
-  _id: string;
-  name: string;
-  about: string;
-  avatar: string;
-}
-
-export interface CardData {
-  _id: string;
-  name: string;
-  link: string;
-  owner: string;
-  createdAt: string;
-  isLiked: boolean;
 }
 
 export interface CurrentUserContextType {
