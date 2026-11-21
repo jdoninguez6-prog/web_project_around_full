@@ -1,0 +1,38 @@
+@import "/blocks/auth.css";
+@import "/blocks/page.css";
+@import "/blocks/header.css";
+@import "/blocks/content.css";
+@import "/blocks/profile.css";
+@import "/blocks/cards.css";
+@import "/blocks/card.css";
+@import "/blocks/popup.css";
+@import "/blocks/footer.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+#root {
+  min-height: 100vh;
+}

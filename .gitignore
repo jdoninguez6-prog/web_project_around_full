@@ -22,3 +22,9 @@ Thumbs.db
 
 # Vite
 *.local
+
+# Generated TypeScript declarations and local backups
+/server/src/app.d.ts
+/server/src/controllers/*.d.ts
+/server/src/routes/*.d.ts
+/server/src/app.ts.damaged-backup
