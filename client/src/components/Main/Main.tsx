@@ -1,8 +1,10 @@
+
 import { useContext } from "react";
 
 import Profile from "../Profile/Profile";
 import Card from "./Card/Card";
 import Popup from "./Popup/Popup";
+import ImagePopup from "./Popup/ImagePopup/ImagePopup";
 
 import CurrentUserContext from "../../contexts/CurrentUserContext";
 
@@ -14,7 +16,10 @@ import type {
 interface MainProps {
   cards: CardData[];
   popup: PopupConfig | null;
+  selectedCard: CardData | null;
   onClosePopup: () => void;
+  onCloseImagePopup: () => void;
+  onCardClick: (card: CardData) => void;
   onOpenEditProfile: () => void;
   onOpenNewCard: () => void;
   onOpenEditAvatar: () => void;
@@ -25,15 +30,17 @@ interface MainProps {
 function Main({
   cards,
   popup,
+  selectedCard,
   onClosePopup,
+  onCloseImagePopup,
+  onCardClick,
   onOpenEditProfile,
   onOpenNewCard,
   onOpenEditAvatar,
   onLikeClick,
   onDeleteClick,
 }: MainProps) {
-  const { currentUser } =
-    useContext(CurrentUserContext);
+  const { currentUser } = useContext(CurrentUserContext);
 
   return (
     <main className="content">
@@ -52,6 +59,7 @@ function Main({
               card={card}
               onLikeClick={onLikeClick}
               onDeleteClick={onDeleteClick}
+              onCardClick={onCardClick}
             />
           ))}
         </ul>
@@ -66,6 +74,11 @@ function Main({
           {popup.children}
         </Popup>
       )}
+
+      <ImagePopup
+        card={selectedCard}
+        onClose={onCloseImagePopup}
+      />
     </main>
   );
 }

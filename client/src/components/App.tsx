@@ -34,6 +34,7 @@ function App() {
   const [currentUser, setCurrentUser] = useState<UserData | null>(null);
   const [cards, setCards] = useState<CardData[]>([]);
   const [popup, setPopup] = useState<PopupConfig | null>(null);
+  const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
 
   const [authEmail, setAuthEmail] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -138,6 +139,7 @@ function App() {
     setAuthEmail("");
     setCurrentUser(null);
     setCards([]);
+    setSelectedCard(null);
     navigate("/signin", { replace: true });
   };
 
@@ -215,11 +217,26 @@ function App() {
             (currentCard) => currentCard._id !== card._id,
           ),
         );
+
+        setSelectedCard((currentSelectedCard) =>
+          currentSelectedCard?._id === card._id
+            ? null
+            : currentSelectedCard,
+        );
       })
       .catch((error: unknown) => console.error(error));
   };
 
   const handleClosePopup = () => setPopup(null);
+
+  // Open and close the enlarged image popup.
+  const handleCardClick = (card: CardData) => {
+    setSelectedCard(card);
+  };
+
+  const handleCloseImagePopup = () => {
+    setSelectedCard(null);
+  };
 
   const handleOpenEditProfile = () => {
     setPopup({
@@ -270,7 +287,10 @@ function App() {
                   <Main
                     cards={cards}
                     popup={popup}
+                    selectedCard={selectedCard}
                     onClosePopup={handleClosePopup}
+                    onCloseImagePopup={handleCloseImagePopup}
+                    onCardClick={handleCardClick}
                     onOpenEditProfile={handleOpenEditProfile}
                     onOpenNewCard={handleOpenNewCard}
                     onOpenEditAvatar={handleOpenEditAvatar}

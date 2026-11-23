@@ -8,7 +8,16 @@ import cardsRouter from "./routes/cards.js";
 const app = express();
 const PORT = 3001;
 
-app.use(cors({ origin: "http://localhost:3000" }));
+// Allow the frontend on either Vite port.
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "http://localhost:3003",
+    ],
+  }),
+);
+
 app.use(express.json());
 
 // Temporary middleware: identifies the current user.
