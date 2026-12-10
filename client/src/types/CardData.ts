@@ -1,10 +1,6 @@
+import type { UserData } from "./UserData";
 
-export interface UserData {
-  _id: string;
-  name: string;
-  about: string;
-  avatar: string;
-}
+export type { UserData } from "./UserData";
 
 export interface CardData {
   _id: string;

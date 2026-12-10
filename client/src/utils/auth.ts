@@ -1,54 +1,42 @@
+import { API_URL } from "./config";
+import type { UserData } from "../types/UserData";
 
-const AUTH_URL =
-  "https://se-register-api.en.tripleten-services.com/v1";
-
-interface AuthResponse {
-  token: string;
-}
-
-interface RegisterData {
+interface Credentials {
   email: string;
   password: string;
 }
 
-class Auth {
-  private _getResponseData(res: Response) {
-    if (res.ok) {
-      return res.json();
-    }
-
-    return Promise.reject(`Error: ${res.status}`);
-  }
-
-  register({ email, password }: RegisterData) {
-    return fetch(`${AUTH_URL}/signup`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    }).then(this._getResponseData);
-  }
-
-  authorize({ email, password }: RegisterData): Promise<AuthResponse> {
-    return fetch(`${AUTH_URL}/signin`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    }).then(this._getResponseData);
-  }
-
-  getContent(token: string) {
-    return fetch(`${AUTH_URL}/users/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }).then(this._getResponseData);
-  }
+interface SigninResponse {
+  token: string;
+  user: UserData;
 }
 
-const auth = new Auth();
+const getResponseData = (res: Response) =>
+  res.ok ? res.json() : Promise.reject(`Error: ${res.status}`);
+
+const auth = {
+  register({ email, password }: Credentials): Promise<UserData> {
+    return fetch(`${API_URL}/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).then(getResponseData);
+  },
+
+  authorize({ email, password }: Credentials): Promise<SigninResponse> {
+    return fetch(`${API_URL}/signin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).then(getResponseData);
+  },
+
+  // Checks a saved token by asking our server who it belongs to.
+  getContent(token: string): Promise<UserData> {
+    return fetch(`${API_URL}/users/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then(getResponseData);
+  },
+};
 
 export default auth;

@@ -1,9 +1,7 @@
-
 import { Router } from "express";
 import {
   getAllUsers,
   getUserById,
-  createUser,
   getCurrentUser,
   updateUser,
   updateUserAvatar,
@@ -16,9 +14,8 @@ router.get("/me", getCurrentUser);
 router.patch("/me", updateUser);
 router.patch("/me/avatar", updateUserAvatar);
 
-// General user routes
+// General user routes (sign-up now lives in POST /signup)
 router.get("/", getAllUsers);
-router.post("/", createUser);
 router.get("/:userId", getUserById);
 
 export default router;

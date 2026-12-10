@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 
@@ -31,12 +30,13 @@ type ApiCard = Omit<CardData, "isLiked">;
 function App() {
   const navigate = useNavigate();
 
+  // One source of truth for the user: the profile from our server
+  // (it includes the email, so no separate email state is needed).
   const [currentUser, setCurrentUser] = useState<UserData | null>(null);
   const [cards, setCards] = useState<CardData[]>([]);
   const [popup, setPopup] = useState<PopupConfig | null>(null);
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
 
-  const [authEmail, setAuthEmail] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCheckingToken, setIsCheckingToken] = useState(true);
   const [isInfoTooltipOpen, setIsInfoTooltipOpen] = useState(false);
@@ -47,7 +47,7 @@ function App() {
     isLiked: card.likes.some((like) => like._id === userId),
   });
 
-  // Validate the saved token when the application starts.
+  // On start: if a token is saved, ask our server (GET /users/me) who it is.
   useEffect(() => {
     const token = localStorage.getItem("jwt");
 
@@ -58,38 +58,31 @@ function App() {
 
     auth
       .getContent(token)
-      .then((userData) => {
-        const authUser = userData.data ?? userData;
-        setAuthEmail(authUser.email ?? "");
+      .then((user) => {
+        setCurrentUser(user);
         setIsLoggedIn(true);
       })
       .catch((error: unknown) => {
         console.error("Token validation failed:", error);
         localStorage.removeItem("jwt");
+        setCurrentUser(null);
         setIsLoggedIn(false);
-        setAuthEmail("");
       })
       .finally(() => {
         setIsCheckingToken(false);
       });
   }, []);
 
-  // Load the local Around profile and cards after authentication.
+  // After logging in: load the profile and this user's cards.
   useEffect(() => {
     if (!isLoggedIn) return;
 
-    Promise.all([
-      api.getUserInfo(),
-      api.getInitialCards(),
-    ])
-      .then(([userData, cardsData]) => {
+    Promise.all([api.getUserInfo(), api.getInitialCards()])
+      .then(([userData, cardsData]: [UserData, ApiCard[]]) => {
         setCurrentUser(userData);
-
-        const cardsWithLikeStatus = cardsData.map((card: ApiCard) =>
-          addLikeStatus(card, userData._id),
+        setCards(
+          cardsData.map((card) => addLikeStatus(card, userData._id)),
         );
-
-        setCards(cardsWithLikeStatus);
       })
       .catch((error: unknown) => {
         console.error("Error loading Around data:", error);
@@ -101,18 +94,13 @@ function App() {
       .authorize({ email, password })
       .then((data) => {
         localStorage.setItem("jwt", data.token);
-        return auth.getContent(data.token);
-      })
-      .then((userData) => {
-        const authUser = userData.data ?? userData;
-        setAuthEmail(authUser.email ?? "");
+        setCurrentUser(data.user);
         setIsLoggedIn(true);
         navigate("/", { replace: true });
       })
       .catch((error: unknown) => {
         console.error("Login failed:", error);
         localStorage.removeItem("jwt");
-        setAuthEmail("");
         setIsRegistrationSuccess(false);
         setIsInfoTooltipOpen(true);
       });
@@ -133,21 +121,20 @@ function App() {
       });
   };
 
+  // Logging out clears the token and everything of the previous user.
   const handleLogout = () => {
     localStorage.removeItem("jwt");
     setIsLoggedIn(false);
-    setAuthEmail("");
     setCurrentUser(null);
     setCards([]);
     setSelectedCard(null);
+    setPopup(null);
     navigate("/signin", { replace: true });
   };
 
-  const handleUpdateUser = (data: {
-    name: string;
-    about: string;
-  }) => {
-    api.updateUserInfo(data)
+  const handleUpdateUser = (data: { name: string; about: string }) => {
+    api
+      .updateUserInfo(data)
       .then((userData) => {
         setCurrentUser(userData);
         setPopup(null);
@@ -156,7 +143,8 @@ function App() {
   };
 
   const handleUpdateAvatar = (data: { avatar: string }) => {
-    api.updateAvatar(data)
+    api
+      .updateAvatar(data)
       .then((userData) => {
         setCurrentUser(userData);
         setPopup(null);
@@ -165,20 +153,15 @@ function App() {
   };
 
   const handleAddCard = (data: { name: string; link: string }) => {
-    api.addCard(data)
+    api
+      .addCard(data)
       .then((newCard) => {
         if (!currentUser) return;
 
-        const cardWithLikeStatus = addLikeStatus(
-          newCard,
-          currentUser._id,
-        );
-
         setCards((currentCards) => [
-          cardWithLikeStatus,
+          addLikeStatus(newCard, currentUser._id),
           ...currentCards,
         ]);
-
         setPopup(null);
       })
       .catch((error: unknown) => console.error(error));
@@ -193,10 +176,7 @@ function App() {
 
     request
       .then((updatedCard) => {
-        const cardWithLikeStatus = addLikeStatus(
-          updatedCard,
-          currentUser._id,
-        );
+        const cardWithLikeStatus = addLikeStatus(updatedCard, currentUser._id);
 
         setCards((currentCards) =>
           currentCards.map((currentCard) =>
@@ -210,18 +190,15 @@ function App() {
   };
 
   const handleDeleteClick = (card: CardData) => {
-    api.deleteCard(card._id)
+    api
+      .deleteCard(card._id)
       .then(() => {
         setCards((currentCards) =>
-          currentCards.filter(
-            (currentCard) => currentCard._id !== card._id,
-          ),
+          currentCards.filter((currentCard) => currentCard._id !== card._id),
         );
 
         setSelectedCard((currentSelectedCard) =>
-          currentSelectedCard?._id === card._id
-            ? null
-            : currentSelectedCard,
+          currentSelectedCard?._id === card._id ? null : currentSelectedCard,
         );
       })
       .catch((error: unknown) => console.error(error));
@@ -229,7 +206,6 @@ function App() {
 
   const handleClosePopup = () => setPopup(null);
 
-  // Open and close the enlarged image popup.
   const handleCardClick = (card: CardData) => {
     setSelectedCard(card);
   };
@@ -239,24 +215,15 @@ function App() {
   };
 
   const handleOpenEditProfile = () => {
-    setPopup({
-      title: "Editar perfil",
-      children: <EditProfile />,
-    });
+    setPopup({ title: "Editar perfil", children: <EditProfile /> });
   };
 
   const handleOpenNewCard = () => {
-    setPopup({
-      title: "Nuevo lugar",
-      children: <NewCard />,
-    });
+    setPopup({ title: "Nuevo lugar", children: <NewCard /> });
   };
 
   const handleOpenEditAvatar = () => {
-    setPopup({
-      title: "Actualizar avatar",
-      children: <EditAvatar />,
-    });
+    setPopup({ title: "Actualizar avatar", children: <EditAvatar /> });
   };
 
   if (isCheckingToken) {
@@ -280,7 +247,7 @@ function App() {
               >
                 <div className="page__content">
                   <Header
-                    email={authEmail}
+                    email={currentUser?.email ?? ""}
                     onLogout={handleLogout}
                   />
 
