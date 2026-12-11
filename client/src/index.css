@@ -36,3 +36,49 @@ img {
 #root {
   min-height: 100vh;
 }
+
+/* Form validation (popups) */
+.popup__error {
+  display: block;
+  min-height: 15px;
+  margin-top: 5px;
+  color: #ff0000;
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.popup__input_type_error {
+  border-bottom-color: #ff0000;
+}
+
+.popup__button:disabled,
+.popup__button_disabled {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: transparent;
+  color: rgba(0, 0, 0, 0.2);
+  cursor: default;
+}
+
+/* Form validation (sign in and sign up) */
+.auth__field {
+  display: block;
+  width: 100%;
+}
+
+.auth__error {
+  display: block;
+  min-height: 15px;
+  margin-top: 5px;
+  color: #ff6b6b;
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.auth__input_type_error {
+  border-bottom-color: #ff6b6b;
+}
+
+.auth__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

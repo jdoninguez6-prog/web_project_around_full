@@ -1,27 +1,20 @@
-import {
-  useContext,
-  useState,
-  type FormEvent,
-} from "react";
+import { useContext, type FormEvent } from "react";
 
 import CurrentUserContext from "../../../../contexts/CurrentUserContext";
+import { useFormWithValidation } from "../../../../hooks/useFormWithValidation";
 
 function NewCard() {
-  const { handleAddCard } =
-    useContext(CurrentUserContext);
+  const { handleAddCard } = useContext(CurrentUserContext);
 
-  const [name, setName] = useState("");
-  const [link, setLink] = useState("");
+  const { values, errors, isValid, handleChange } = useFormWithValidation({
+    name: "",
+    link: "",
+  });
 
-  const handleSubmit = (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    handleAddCard({
-      name,
-      link,
-    });
+    if (!isValid) return;
+    handleAddCard({ name: values.name, link: values.link });
   };
 
   return (
@@ -33,41 +26,40 @@ function NewCard() {
     >
       <label className="popup__field">
         <input
-          className="popup__input popup__input_type_card-name"
+          className={`popup__input popup__input_type_card-name ${
+            errors.name ? "popup__input_type_error" : ""
+          }`}
           name="name"
           placeholder="Título"
           minLength={2}
           maxLength={30}
           required
           type="text"
-          value={name}
-          onChange={(event) =>
-            setName(event.target.value)
-          }
+          value={values.name}
+          onChange={handleChange}
         />
-
-        <span className="popup__error"></span>
+        <span className="popup__error">{errors.name}</span>
       </label>
 
       <label className="popup__field">
         <input
-          className="popup__input popup__input_type_url"
+          className={`popup__input popup__input_type_url ${
+            errors.link ? "popup__input_type_error" : ""
+          }`}
           name="link"
           placeholder="Enlace de la imagen"
           required
           type="url"
-          value={link}
-          onChange={(event) =>
-            setLink(event.target.value)
-          }
+          value={values.link}
+          onChange={handleChange}
         />
-
-        <span className="popup__error"></span>
+        <span className="popup__error">{errors.link}</span>
       </label>
 
       <button
-        className="button popup__button"
+        className={`button popup__button ${!isValid ? "popup__button_disabled" : ""}`}
         type="submit"
+        disabled={!isValid}
       >
         Crear
       </button>

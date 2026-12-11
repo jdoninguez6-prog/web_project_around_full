@@ -1,28 +1,19 @@
-import {
-  useContext,
-  useRef,
-  type FormEvent,
-} from "react";
+import { useContext, type FormEvent } from "react";
 
 import CurrentUserContext from "../../../../contexts/CurrentUserContext";
+import { useFormWithValidation } from "../../../../hooks/useFormWithValidation";
 
 function EditAvatar() {
-  const { handleUpdateAvatar } =
-    useContext(CurrentUserContext);
+  const { handleUpdateAvatar } = useContext(CurrentUserContext);
 
-  const avatarRef =
-    useRef<HTMLInputElement>(null);
+  const { values, errors, isValid, handleChange } = useFormWithValidation({
+    avatar: "",
+  });
 
-  const handleSubmit = (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (avatarRef.current) {
-      handleUpdateAvatar({
-        avatar: avatarRef.current.value,
-      });
-    }
+    if (!isValid) return;
+    handleUpdateAvatar({ avatar: values.avatar });
   };
 
   return (
@@ -34,20 +25,23 @@ function EditAvatar() {
     >
       <label className="popup__field">
         <input
-          className="popup__input popup__input_type_url"
+          className={`popup__input popup__input_type_url ${
+            errors.avatar ? "popup__input_type_error" : ""
+          }`}
           name="avatar"
           placeholder="Enlace a la imagen"
           required
           type="url"
-          ref={avatarRef}
+          value={values.avatar}
+          onChange={handleChange}
         />
-
-        <span className="popup__error"></span>
+        <span className="popup__error">{errors.avatar}</span>
       </label>
 
       <button
-        className="button popup__button"
+        className={`button popup__button ${!isValid ? "popup__button_disabled" : ""}`}
         type="submit"
+        disabled={!isValid}
       >
         Guardar
       </button>

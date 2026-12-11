@@ -9,6 +9,7 @@ import Footer from "./Footer/Footer";
 import EditProfile from "./Main/Popup/EditProfile/EditProfile";
 import NewCard from "./Main/Popup/NewCard/NewCard";
 import EditAvatar from "./Main/Popup/EditAvatar/EditAvatar";
+import ConfirmDelete from "./Main/Popup/ConfirmDelete/ConfirmDelete";
 
 import Login from "./Login/Login";
 import Register from "./Register/Register";
@@ -186,7 +187,7 @@ function App() {
       .catch((error: unknown) => console.error(error));
   };
 
-  const handleDeleteClick = (card: CardData) => {
+  const handleCardDelete = (card: CardData) => {
     api
       .deleteCard(card._id)
       .then(() => {
@@ -197,8 +198,17 @@ function App() {
         setSelectedCard((currentSelectedCard) =>
           currentSelectedCard?._id === card._id ? null : currentSelectedCard,
         );
+        setPopup(null);
       })
       .catch((error: unknown) => console.error(error));
+  };
+
+  // The trash icon only asks first; the card is deleted after "Sí".
+  const handleDeleteClick = (card: CardData) => {
+    setPopup({
+      title: "¿Estás seguro?",
+      children: <ConfirmDelete onConfirm={() => handleCardDelete(card)} />,
+    });
   };
 
   const handleClosePopup = () => setPopup(null);

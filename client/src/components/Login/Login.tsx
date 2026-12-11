@@ -1,51 +1,61 @@
-
-import { useState } from "react";
+import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useFormWithValidation } from "../../hooks/useFormWithValidation";
 
 interface LoginProps {
   onLogin: (email: string, password: string) => void;
 }
 
 function Login({ onLogin }: LoginProps) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { values, errors, isValid, handleChange } = useFormWithValidation({
+    email: "",
+    password: "",
+  });
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onLogin(email, password);
+    if (!isValid) return;
+    onLogin(values.email, values.password);
   };
 
   return (
     <div className="auth">
       <h2 className="auth__title">Log in</h2>
 
-      <form className="auth__form" onSubmit={handleSubmit}>
-        <input
-          className="auth__input"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
+      <form className="auth__form" noValidate onSubmit={handleSubmit}>
+        <label className="auth__field">
+          <input
+            className={`auth__input ${errors.email ? "auth__input_type_error" : ""}`}
+            name="email"
+            type="email"
+            placeholder="Email"
+            value={values.email}
+            onChange={handleChange}
+            required
+          />
+          <span className="auth__error">{errors.email}</span>
+        </label>
 
-        <input
-          className="auth__input"
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
+        <label className="auth__field">
+          <input
+            className={`auth__input ${errors.password ? "auth__input_type_error" : ""}`}
+            name="password"
+            type="password"
+            placeholder="Password"
+            value={values.password}
+            onChange={handleChange}
+            required
+          />
+          <span className="auth__error">{errors.password}</span>
+        </label>
 
-        <button className="auth__button" type="submit">
+        <button className="auth__button" type="submit" disabled={!isValid}>
           Log in
         </button>
       </form>
 
       <p className="auth__signup">
-        Don't have an account?{" "}
-        <Link to="/signup">Sign up</Link>
+        Don't have an account? <Link to="/signup">Sign up</Link>
       </p>
     </div>
   );
