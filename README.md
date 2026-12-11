@@ -22,7 +22,7 @@ Aplicación web full stack donde cada persona crea su cuenta, edita su perfil y 
 
 **Front end:** React 19, TypeScript, Vite, React Router.
 
-**Back end:** Node.js, Express 5, TypeScript, MongoDB con Mongoose, bcryptjs, jsonwebtoken, express-rate-limit, dotenv, CORS.
+**Back end:** Node.js, Express 5, TypeScript, MongoDB con Mongoose, bcrypt, jsonwebtoken, express-rate-limit, dotenv, CORS.
 
 **Infraestructura:** MongoDB Atlas y Vercel (dos proyectos del mismo repositorio: server y client).
 
