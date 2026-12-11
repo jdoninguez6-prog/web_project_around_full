@@ -27,6 +27,19 @@ import type {
 
 type ApiCard = Omit<CardData, "isLiked">;
 
+const addLikeStatus = (card: ApiCard, userId: string): CardData => ({
+  ...card,
+  isLiked: card.likes.some((like) => like._id === userId),
+});
+
+// Loads the logged-in user's cards and marks the ones they liked.
+const fetchCardsFor = (userId: string): Promise<CardData[]> =>
+  api
+    .getInitialCards()
+    .then((cardsData: ApiCard[]) =>
+      cardsData.map((card) => addLikeStatus(card, userId)),
+    );
+
 function App() {
   const navigate = useNavigate();
 
@@ -38,29 +51,26 @@ function App() {
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isCheckingToken, setIsCheckingToken] = useState(true);
+  // Only wait for the token check when a token is saved.
+  const [isCheckingToken, setIsCheckingToken] = useState(
+    () => localStorage.getItem("jwt") !== null,
+  );
   const [isInfoTooltipOpen, setIsInfoTooltipOpen] = useState(false);
   const [isRegistrationSuccess, setIsRegistrationSuccess] = useState(false);
 
-  const addLikeStatus = (card: ApiCard, userId: string): CardData => ({
-    ...card,
-    isLiked: card.likes.some((like) => like._id === userId),
-  });
-
-  // On start: if a token is saved, ask our server (GET /users/me) who it is.
+  // On start: one GET /users/me validates the saved token and returns the profile.
   useEffect(() => {
     const token = localStorage.getItem("jwt");
-
-    if (!token) {
-      setIsCheckingToken(false);
-      return;
-    }
+    if (!token) return;
 
     auth
       .getContent(token)
       .then((user) => {
         setCurrentUser(user);
         setIsLoggedIn(true);
+        fetchCardsFor(user._id)
+          .then(setCards)
+          .catch((error: unknown) => console.error("Error loading cards:", error));
       })
       .catch((error: unknown) => {
         console.error("Token validation failed:", error);
@@ -73,22 +83,6 @@ function App() {
       });
   }, []);
 
-  // After logging in: load the profile and this user's cards.
-  useEffect(() => {
-    if (!isLoggedIn) return;
-
-    Promise.all([api.getUserInfo(), api.getInitialCards()])
-      .then(([userData, cardsData]: [UserData, ApiCard[]]) => {
-        setCurrentUser(userData);
-        setCards(
-          cardsData.map((card) => addLikeStatus(card, userData._id)),
-        );
-      })
-      .catch((error: unknown) => {
-        console.error("Error loading Around data:", error);
-      });
-  }, [isLoggedIn]);
-
   const handleLogin = (email: string, password: string) => {
     auth
       .authorize({ email, password })
@@ -97,6 +91,9 @@ function App() {
         setCurrentUser(data.user);
         setIsLoggedIn(true);
         navigate("/", { replace: true });
+        fetchCardsFor(data.user._id)
+          .then(setCards)
+          .catch((error: unknown) => console.error("Error loading cards:", error));
       })
       .catch((error: unknown) => {
         console.error("Login failed:", error);

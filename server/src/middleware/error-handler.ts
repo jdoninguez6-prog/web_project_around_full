@@ -1,20 +1,32 @@
 import type { NextFunction, Request, Response } from "express";
 
-// Central error handler: anything a controller does not handle ends up here.
-// Express knows it is an error handler because it has 4 parameters.
-export default function errorHandler(
+// Central error handler: every unexpected error ends here.
+const errorHandler = (
   err: unknown,
   _req: Request,
   res: Response,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _next: NextFunction,
-) {
-  // Invalid JSON in the request body.
-  if (typeof err === "object" && err !== null && "type" in err && err.type === "entity.parse.failed") {
-    res.status(400).json({ message: "JSON no v\u00e1lido" });
+  next: NextFunction,
+) => {
+  // If a reply already started, let Express close the connection.
+  if (res.headersSent) {
+    next(err);
     return;
   }
 
+  // The request body was not valid JSON.
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "type" in err &&
+    err.type === "entity.parse.failed"
+  ) {
+    res.status(400).json({ message: "El cuerpo de la petici\u00f3n no es un JSON v\u00e1lido" });
+    return;
+  }
+
+  // Details only go to the server logs, never to the client.
   console.error(err);
-  res.status(500).json({ message: "Error interno del servidor" });
-}
+  res.status(500).json({ message: "Ha ocurrido un error en el servidor" });
+};
+
+export default errorHandler;
