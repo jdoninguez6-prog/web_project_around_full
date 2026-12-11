@@ -4,7 +4,7 @@ const URL_REGEX = /^https?:\/\/(www\.)?[\w\-._~:/?#[\]@!$&'()*+,;=%]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const DEFAULT_AVATAR =
-  "https://practicum-content.s3.us-west-1.amazonaws.com/resources/moved_avatar_1604080799.jpg";
+  "https://practicum-content.s3.us-west-1.amazonaws.com/web-lat/avatar.jpg";
 
 const userSchema = new mongoose.Schema({
   name: {
