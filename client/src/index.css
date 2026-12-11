@@ -37,26 +37,22 @@ img {
   min-height: 100vh;
 }
 
-/* Form validation (popups) */
-.popup__error {
-  display: block;
-  min-height: 15px;
-  margin-top: 5px;
-  color: #ff0000;
-  font-size: 12px;
-  line-height: 15px;
+/* Form validation (popups), same classes as Sprint 7 */
+.popup__error_visible {
+  opacity: 1;
 }
 
 .popup__input_type_error {
-  border-bottom-color: #ff0000;
+  border-bottom: 1px solid #ff0000;
 }
 
 .popup__button:disabled,
 .popup__button_disabled {
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  background: transparent;
-  color: rgba(0, 0, 0, 0.2);
+  background: #ffffff;
+  color: #c4c4c4;
+  border: 1px solid #c4c4c4;
   cursor: default;
+  pointer-events: none;
 }
 
 /* Form validation (sign in and sign up) */

@@ -38,7 +38,9 @@ function NewCard() {
           value={values.name}
           onChange={handleChange}
         />
-        <span className="popup__error">{errors.name}</span>
+        <span className={`popup__error ${errors.name ? "popup__error_visible" : ""}`}>
+          {errors.name}
+        </span>
       </label>
 
       <label className="popup__field">
@@ -53,7 +55,9 @@ function NewCard() {
           value={values.link}
           onChange={handleChange}
         />
-        <span className="popup__error">{errors.link}</span>
+        <span className={`popup__error ${errors.link ? "popup__error_visible" : ""}`}>
+          {errors.link}
+        </span>
       </label>
 
       <button

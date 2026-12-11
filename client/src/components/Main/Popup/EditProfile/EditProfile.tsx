@@ -41,7 +41,9 @@ function EditProfile() {
           value={values.name}
           onChange={handleChange}
         />
-        <span className="popup__error">{errors.name}</span>
+        <span className={`popup__error ${errors.name ? "popup__error_visible" : ""}`}>
+          {errors.name}
+        </span>
       </label>
 
       <label className="popup__field">
@@ -58,7 +60,9 @@ function EditProfile() {
           value={values.about}
           onChange={handleChange}
         />
-        <span className="popup__error">{errors.about}</span>
+        <span className={`popup__error ${errors.about ? "popup__error_visible" : ""}`}>
+          {errors.about}
+        </span>
       </label>
 
       <button

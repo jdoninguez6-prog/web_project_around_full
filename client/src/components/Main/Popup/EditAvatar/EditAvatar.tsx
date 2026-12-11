@@ -35,7 +35,9 @@ function EditAvatar() {
           value={values.avatar}
           onChange={handleChange}
         />
-        <span className="popup__error">{errors.avatar}</span>
+        <span className={`popup__error ${errors.avatar ? "popup__error_visible" : ""}`}>
+          {errors.avatar}
+        </span>
       </label>
 
       <button
