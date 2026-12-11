@@ -26,20 +26,22 @@ function Register({ onRegister }: RegisterProps) {
         <label className="auth__field">
           <input
             className={`auth__input ${errors.email ? "auth__input_type_error" : ""}`}
-            name="email"
+            id="register-email"
+          name="email"
             type="email"
             placeholder="Email"
             value={values.email}
             onChange={handleChange}
             required
           />
-          <span className="auth__error">{errors.email}</span>
+          <span id="register-email-error" className="auth__error">{errors.email}</span>
         </label>
 
         <label className="auth__field">
           <input
             className={`auth__input ${errors.password ? "auth__input_type_error" : ""}`}
-            name="password"
+            id="register-password"
+          name="password"
             type="password"
             placeholder="Password (min. 8 characters)"
             minLength={8}
@@ -47,7 +49,7 @@ function Register({ onRegister }: RegisterProps) {
             onChange={handleChange}
             required
           />
-          <span className="auth__error">{errors.password}</span>
+          <span id="register-password-error" className="auth__error">{errors.password}</span>
         </label>
 
         <button className="auth__button" type="submit" disabled={!isValid}>

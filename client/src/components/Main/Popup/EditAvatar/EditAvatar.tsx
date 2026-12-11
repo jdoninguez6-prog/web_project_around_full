@@ -28,6 +28,7 @@ function EditAvatar() {
           className={`popup__input popup__input_type_url ${
             errors.avatar ? "popup__input_type_error" : ""
           }`}
+          id="avatar-link"
           name="avatar"
           placeholder="Enlace a la imagen"
           required
@@ -35,7 +36,10 @@ function EditAvatar() {
           value={values.avatar}
           onChange={handleChange}
         />
-        <span className={`popup__error ${errors.avatar ? "popup__error_visible" : ""}`}>
+        <span
+          id="avatar-link-error"
+          className={`popup__error ${errors.avatar ? "popup__error_visible" : ""}`}
+        >
           {errors.avatar}
         </span>
       </label>

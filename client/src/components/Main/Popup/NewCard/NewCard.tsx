@@ -29,6 +29,7 @@ function NewCard() {
           className={`popup__input popup__input_type_card-name ${
             errors.name ? "popup__input_type_error" : ""
           }`}
+          id="card-name"
           name="name"
           placeholder="Título"
           minLength={2}
@@ -38,7 +39,10 @@ function NewCard() {
           value={values.name}
           onChange={handleChange}
         />
-        <span className={`popup__error ${errors.name ? "popup__error_visible" : ""}`}>
+        <span
+          id="card-name-error"
+          className={`popup__error ${errors.name ? "popup__error_visible" : ""}`}
+        >
           {errors.name}
         </span>
       </label>
@@ -48,6 +52,7 @@ function NewCard() {
           className={`popup__input popup__input_type_url ${
             errors.link ? "popup__input_type_error" : ""
           }`}
+          id="card-link"
           name="link"
           placeholder="Enlace de la imagen"
           required
@@ -55,7 +60,10 @@ function NewCard() {
           value={values.link}
           onChange={handleChange}
         />
-        <span className={`popup__error ${errors.link ? "popup__error_visible" : ""}`}>
+        <span
+          id="card-link-error"
+          className={`popup__error ${errors.link ? "popup__error_visible" : ""}`}
+        >
           {errors.link}
         </span>
       </label>

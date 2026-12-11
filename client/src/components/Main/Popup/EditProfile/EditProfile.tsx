@@ -32,6 +32,7 @@ function EditProfile() {
           className={`popup__input popup__input_type_name ${
             errors.name ? "popup__input_type_error" : ""
           }`}
+          id="profile-name"
           name="name"
           placeholder="Nombre"
           minLength={2}
@@ -41,7 +42,10 @@ function EditProfile() {
           value={values.name}
           onChange={handleChange}
         />
-        <span className={`popup__error ${errors.name ? "popup__error_visible" : ""}`}>
+        <span
+          id="profile-name-error"
+          className={`popup__error ${errors.name ? "popup__error_visible" : ""}`}
+        >
           {errors.name}
         </span>
       </label>
@@ -51,6 +55,7 @@ function EditProfile() {
           className={`popup__input popup__input_type_description ${
             errors.about ? "popup__input_type_error" : ""
           }`}
+          id="profile-about"
           name="about"
           placeholder="Acerca de mí"
           minLength={2}
@@ -60,7 +65,10 @@ function EditProfile() {
           value={values.about}
           onChange={handleChange}
         />
-        <span className={`popup__error ${errors.about ? "popup__error_visible" : ""}`}>
+        <span
+          id="profile-about-error"
+          className={`popup__error ${errors.about ? "popup__error_visible" : ""}`}
+        >
           {errors.about}
         </span>
       </label>

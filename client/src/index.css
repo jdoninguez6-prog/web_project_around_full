@@ -38,6 +38,21 @@ img {
 }
 
 /* Form validation (popups), same classes as Sprint 7 */
+.popup__field {
+  position: relative;
+  display: block;
+}
+
+.popup__error {
+  display: block;
+  min-height: 30px;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 15px;
+  color: #ff0000;
+  opacity: 0;
+}
+
 .popup__error_visible {
   opacity: 1;
 }
